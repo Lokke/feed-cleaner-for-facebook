@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feed Cleaner for Facebook – hide Sponsored & Suggested posts
 // @namespace    feed-cleaner-for-facebook
-// @version      1.2.2
+// @version      1.3.0
 // @description  Hides Sponsored posts, "Suggested for you", Reels trays, "People you may know", follow/join suggestions and sidebar ads on Facebook. Reads what is actually drawn on screen, so Facebook's scrambled "Sponsored" labels are still caught.
 // @match        https://www.facebook.com/*
 // @match        https://web.facebook.com/*
@@ -9,6 +9,8 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_xmlhttpRequest
+// @connect      *
 // @run-at       document-idle
 // @noframes
 // @license      MIT
@@ -323,16 +325,27 @@
       chain.length && target.parentElement;
     const base = box.getBoundingClientRect();
     const header = [...box.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().top - base.top < 220).slice(0, 600);
-    const out = { script: '1.2.2', when: new Date().toISOString(), url: location.pathname, settings: S,
+    const out = { script: '1.3.0', when: new Date().toISOString(), url: location.pathname, settings: S,
       clicked: describe(target, base), classify: (() => { try { return classify(box); } catch (e) { return 'error: ' + e; } })(),
       visualOfClicked: visualText(target), chain, header: header.map((e) => describe(e, base)),
       svgTexts: [...box.querySelectorAll('use')].map((u) => { const id = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').slice(1);
         const t = id && document.getElementById(id); return id + '=' + (t ? t.textContent.slice(0, 40) : '(missing)'); }) };
-    const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `feed-cleaner-report-${Date.now()}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    toast(`Report saved (${a.download}).`, 'Send it on GitHub', ISSUE_URL);
+    const json = JSON.stringify(out, null, 1);
+    const saveFile = (note) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      a.download = `feed-cleaner-report-${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(`${note}Report saved (${a.download}).`, 'Send it on GitHub', ISSUE_URL);
+    };
+    const sendTo = typeof GM_getValue === 'function' ? GM_getValue('sendTo', '') : '';
+    if (sendTo && typeof GM_xmlhttpRequest === 'function') {
+      GM_xmlhttpRequest({
+        method: 'POST', url: sendTo, data: json, headers: { 'Content-Type': 'application/json' }, timeout: 20000,
+        onload: (r) => (r.status === 200 ? toast('✅ Report sent.') : saveFile(`Sending failed (${r.status}). `)),
+        onerror: () => saveFile('Sending failed. '), ontimeout: () => saveFile('Sending timed out. '),
+      });
+    } else saveFile('');
     box.style.outline = '3px solid #f02849';
     setTimeout(() => (box.style.outline = ''), 3000);
   }
@@ -342,6 +355,7 @@
     t.className = 'ffc-badge';
     t.style.cssText = 'left:50%;transform:translateX(-50%);bottom:20px;padding:10px 14px;border-radius:8px;cursor:default';
     t.textContent = msg + ' ';
+    if (!linkText) { document.body.appendChild(t); setTimeout(() => t.remove(), 5000); return; }
     const l = document.createElement('a');
     l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.textContent = linkText;
     l.style.cssText = 'color:#fff;font-weight:600;text-decoration:underline';
@@ -351,6 +365,15 @@
   }
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand('🐞 Report a problem (GitHub)', () => window.open(ISSUE_URL, '_blank', 'noopener'));
+    GM_registerMenuCommand('📮 Send Alt+click reports straight to… (advanced)', () => {
+      const cur = GM_getValue('sendTo', '');
+      const v = prompt('Address to send Alt+click reports to (leave empty to save them as files instead):', cur);
+      if (v === null) return;
+      const url = v.trim();
+      if (url && !/^https:\/\//.test(url)) return alert('Must start with https://');
+      GM_setValue('sendTo', url);
+      alert(url ? 'Reports will now be sent there when you Alt+click.' : 'Reports will be saved as files.');
+    });
   }
   if (S.report) {
     document.addEventListener('click', (ev) => {

@@ -39,6 +39,8 @@ Click the Tampermonkey icon while you're on Facebook. Each option turns on or of
 3. Click **Send it on GitHub** in the message that pops up, or use **🐞 Report a problem** in the Tampermonkey menu.
    That opens a short [report form](../../issues/new?template=report.yml). Drag the file in. A free GitHub account is needed.
    No GitHub account? Post on the script's Greasy Fork **Feedback** tab and paste the file's text there.
+   **Advanced:** **📮 Send Alt+click reports straight to…** in the menu sends reports to an address you choose, instead of saving a file.
+   It's off by default. The script never sends anything anywhere unless you set this yourself.
 4. Turn the debug option off again. While it's on, Alt+click doesn't open links.
 
 ## Licence
