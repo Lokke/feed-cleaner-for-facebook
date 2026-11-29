@@ -1,0 +1,38 @@
+name: Ad got through / normal post hidden
+description: Send a Feed Cleaner report file so the script can be fixed
+title: "[Report] "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! To make a report file: Tampermonkey menu → turn on **Debug: Alt+click a missed ad to save a report**,
+        then hold **Alt** and click the post's "Sponsored" label (or its name). A `feed-cleaner-report-….json` file downloads.
+        It records only the layout of the top of that one post. If the post shows a name (e.g. "Sam likes this"), that name is in it.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What happened?
+      options:
+        - An ad got through
+        - A normal post was hidden
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Report file(s)
+      description: Drag the .json file(s) into this box. If GitHub won't accept the file, zip it first, or open it and paste its text here.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and userscript manager
+      placeholder: e.g. Chrome 142 + Tampermonkey 5.4
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Facebook language, which page (home feed, group, profile), how often it happens.

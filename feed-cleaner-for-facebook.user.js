@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feed Cleaner for Facebook – hide Sponsored & Suggested posts
 // @namespace    feed-cleaner-for-facebook
-// @version      1.2.1
+// @version      1.2.2
 // @description  Hides Sponsored posts, "Suggested for you", Reels trays, "People you may know", follow/join suggestions and sidebar ads on Facebook. Reads what is actually drawn on screen, so Facebook's scrambled "Sponsored" labels are still caught.
 // @match        https://www.facebook.com/*
 // @match        https://web.facebook.com/*
@@ -323,7 +323,7 @@
       chain.length && target.parentElement;
     const base = box.getBoundingClientRect();
     const header = [...box.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().top - base.top < 220).slice(0, 600);
-    const out = { script: '1.2.1', when: new Date().toISOString(), url: location.pathname, settings: S,
+    const out = { script: '1.2.2', when: new Date().toISOString(), url: location.pathname, settings: S,
       clicked: describe(target, base), classify: (() => { try { return classify(box); } catch (e) { return 'error: ' + e; } })(),
       visualOfClicked: visualText(target), chain, header: header.map((e) => describe(e, base)),
       svgTexts: [...box.querySelectorAll('use')].map((u) => { const id = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').slice(1);
@@ -332,8 +332,25 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `feed-cleaner-report-${Date.now()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
+    toast(`Report saved (${a.download}).`, 'Send it on GitHub', ISSUE_URL);
     box.style.outline = '3px solid #f02849';
     setTimeout(() => (box.style.outline = ''), 3000);
+  }
+  const ISSUE_URL = 'https://github.com/eXplague/feed-cleaner-for-facebook/issues/new?template=report.yml';
+  function toast(msg, linkText, href) {
+    const t = document.createElement('div');
+    t.className = 'ffc-badge';
+    t.style.cssText = 'left:50%;transform:translateX(-50%);bottom:20px;padding:10px 14px;border-radius:8px;cursor:default';
+    t.textContent = msg + ' ';
+    const l = document.createElement('a');
+    l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.textContent = linkText;
+    l.style.cssText = 'color:#fff;font-weight:600;text-decoration:underline';
+    t.appendChild(l);
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 12000);
+  }
+  if (typeof GM_registerMenuCommand === 'function') {
+    GM_registerMenuCommand('🐞 Report a problem (GitHub)', () => window.open(ISSUE_URL, '_blank', 'noopener'));
   }
   if (S.report) {
     document.addEventListener('click', (ev) => {

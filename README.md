@@ -36,7 +36,9 @@ Click the Tampermonkey icon while you're on Facebook. Each option turns on or of
 2. Hold **Alt** and click the post's "Sponsored" label, or its name. A small `feed-cleaner-report-….json` file downloads.
    It records only the layout of the top of that one post: tags, positions and short pieces of text.
    If the post says something like "Sam likes this", that name will be in it, so check before sharing.
-3. Open an [issue](../../issues) and attach the file.
+3. Click **Send it on GitHub** in the message that pops up, or use **🐞 Report a problem** in the Tampermonkey menu.
+   That opens a short [report form](../../issues/new?template=report.yml). Drag the file in. A free GitHub account is needed.
+   No GitHub account? Post on the script's Greasy Fork **Feedback** tab and paste the file's text there.
 4. Turn the debug option off again. While it's on, Alt+click doesn't open links.
 
 ## Licence
