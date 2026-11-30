@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feed Cleaner for Facebook – hide Sponsored & Suggested posts
 // @namespace    feed-cleaner-for-facebook
-// @version      1.3.0
+// @version      1.3.1
 // @description  Hides Sponsored posts, "Suggested for you", Reels trays, "People you may know", follow/join suggestions and sidebar ads on Facebook. Reads what is actually drawn on screen, so Facebook's scrambled "Sponsored" labels are still caught.
 // @match        https://www.facebook.com/*
 // @match        https://web.facebook.com/*
@@ -201,7 +201,12 @@
         // only the line under the name: 20-70 px down, starting near the left edge
         if (r.height > 40 || r.width > 250 || r.top - ub.top < 20 || r.top - ub.top > 70 || r.left - ub.left > 120) continue;
         const txt = (a.textContent || '').replace(/[\s\u00ad\u200b-\u200f\u2060-\u2064\ufeff]/g, '');
-        if (!txt && a.querySelector('svg use') && !a.querySelector('img, image')) return 'Sponsored (picture label)';
+        const use = a.querySelector('svg use');
+        if (txt || !use || a.querySelector('img, image')) continue;
+        // 1.3.1: inside a single group Facebook also draws the post TIME as a picture (empty link, 50+ px wide).
+        // The Sponsored picture is a ~16 px symbol and its link carries an invisible word joiner (U+2060).
+        const uw = use.getBoundingClientRect().width;
+        if (uw <= 30 || (/⁠/.test(a.textContent || '') && uw < 40)) return 'Sponsored (picture label)';
       }
       // label drawn on a canvas inside the header link (no text to read at all)
       for (const c of unit.querySelectorAll('a canvas')) if (inHeader(c, ub)) return 'Sponsored';
