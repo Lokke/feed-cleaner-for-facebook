@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Feed Cleaner for Facebook – hide Sponsored & Suggested posts
 // @namespace    feed-cleaner-for-facebook
-// @version      1.3.1
+// @version      1.3.2
 // @description  Hides Sponsored posts, "Suggested for you", Reels trays, "People you may know", follow/join suggestions and sidebar ads on Facebook. Reads what is actually drawn on screen, so Facebook's scrambled "Sponsored" labels are still caught.
 // @match        https://www.facebook.com/*
 // @match        https://web.facebook.com/*
@@ -16,6 +16,8 @@
 // @license      MIT
 // @homepageURL  https://github.com/eXplague/feed-cleaner-for-facebook
 // @supportURL   https://github.com/eXplague/feed-cleaner-for-facebook/issues
+// @downloadURL https://update.greasyfork.org/scripts/608163/Feed%20Cleaner%20for%20Facebook%20%E2%80%93%20hide%20Sponsored%20%20Suggested%20posts.user.js
+// @updateURL https://update.greasyfork.org/scripts/608163/Feed%20Cleaner%20for%20Facebook%20%E2%80%93%20hide%20Sponsored%20%20Suggested%20posts.meta.js
 // ==/UserScript==
 
 (function () {
@@ -203,10 +205,12 @@
         const txt = (a.textContent || '').replace(/[\s\u00ad\u200b-\u200f\u2060-\u2064\ufeff]/g, '');
         const use = a.querySelector('svg use');
         if (txt || !use || a.querySelector('img, image')) continue;
-        // 1.3.1: inside a single group Facebook also draws the post TIME as a picture (empty link, 50+ px wide).
-        // The Sponsored picture is a ~16 px symbol and its link carries an invisible word joiner (U+2060).
-        const uw = use.getBoundingClientRect().width;
-        if (uw <= 30 || (/⁠/.test(a.textContent || '') && uw < 40)) return 'Sponsored (picture label)';
+        // 1.3.2: do not trust the <use> box width — Chrome can report the whole sprite (e.g. 125 px)
+        // instead of the ~16 px icon. Identify the Sponsored picture by its content instead:
+        // a picture-only link that carries the invisible word joiner (U+2060) Facebook puts in the
+        // Sponsored label. Inside a single group the post TIME is also drawn as a picture, but that
+        // link is empty (no joiner).
+        if (/[\u2060]/.test(a.textContent || '')) return 'Sponsored (picture label)';
       }
       // label drawn on a canvas inside the header link (no text to read at all)
       for (const c of unit.querySelectorAll('a canvas')) if (inHeader(c, ub)) return 'Sponsored';
@@ -330,7 +334,7 @@
       chain.length && target.parentElement;
     const base = box.getBoundingClientRect();
     const header = [...box.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().top - base.top < 220).slice(0, 600);
-    const out = { script: '1.3.0', when: new Date().toISOString(), url: location.pathname, settings: S,
+    const out = { script: '1.3.2', when: new Date().toISOString(), url: location.pathname, settings: S,
       clicked: describe(target, base), classify: (() => { try { return classify(box); } catch (e) { return 'error: ' + e; } })(),
       visualOfClicked: visualText(target), chain, header: header.map((e) => describe(e, base)),
       svgTexts: [...box.querySelectorAll('use')].map((u) => { const id = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').slice(1);
